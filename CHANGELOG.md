@@ -1,3 +1,9 @@
+## [4.2.12](https://github.com/salesforcecli/plugin-telemetry/compare/4.2.11...4.2.12) (2026-12-01)
+
+### Bug Fixes
+
+- bump telemetry lib to latest ([84b92fa](https://github.com/salesforcecli/plugin-telemetry/commit/84b92faafda523e3cc55325af15744884b6ef457))
+
 ## [4.2.11](https://github.com/salesforcecli/plugin-telemetry/compare/4.2.10...4.2.11) (2026-11-21)
 
 ### Bug Fixes
