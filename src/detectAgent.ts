@@ -14,15 +14,6 @@
  * limitations under the License.
  */
 
-/*
- * Detects whether the CLI was spawned by an AI coding agent, following the guessCI.ts pattern.
- *
- * Env var mappings adapted from:
- *   - @vercel/detect-agent (Apache-2.0) https://github.com/vercel/detect-agent
- *   - std-env (MIT) https://github.com/unjs/std-env
- *   - gcloud CLI googlecloudsdk/core/util/agents.py (Apache-2.0): ANTIGRAVITY_AGENT, KIRO_AGENT_PATH
- */
-
 export type AgentInfo = {
   agentName?: string;
 };
@@ -33,8 +24,6 @@ const MAX_VALUE_LENGTH = 100;
 
 /** True if any of the keys is set to a non-empty value. An empty value must not hide the next key. */
 const hasAny = (env: Env, ...keys: string[]): boolean => keys.some((key) => Boolean(env[key]));
-
-const isTerminalAttached = (): boolean => Boolean(process.stdin.isTTY) || Boolean(process.stdout.isTTY);
 
 const clean = (value: string | undefined): string | undefined => {
   const trimmed = value?.trim().toLowerCase();
@@ -64,16 +53,10 @@ export const parseAiAgent = (value: string | undefined): string | undefined => {
 /**
  * Checks tool-specific env vars. First match wins, so order matters:
  * - Grok comes before Claude Code because it can also set CLAUDECODE.
- * - Environment-level signals (Kiro, Devin) come last so a specific agent wins.
- *
- * @param isInteractive whether a human could be at the terminal; used for signals that
- * are also set in an IDE's integrated terminal (Kiro).
+ * - Devin's EDITOR comes last so an agent running inside Devin is reported as itself.
  */
-/* eslint-disable complexity */
-export const guessAgentFromEnv = (
-  env: Env = process.env,
-  isInteractive: boolean = isTerminalAttached()
-): string | undefined => {
+
+export const guessAgentFromEnv = (env: Env = process.env): string | undefined => {
   if (hasAny(env, 'GROK_PLUGIN_ROOT', 'GROK_PLUGIN_DATA', 'GROK_SESSION_ID')) return 'grok';
   if (hasAny(env, 'CLAUDECODE', 'CLAUDE_CODE')) return 'claude-code';
   if (hasAny(env, 'CODEX_THREAD_ID', 'CODEX_SANDBOX', 'CODEX_CI', 'CODEX_SANDBOX_NETWORK_DISABLED')) return 'codex';
@@ -84,20 +67,15 @@ export const guessAgentFromEnv = (
   if (hasAny(env, 'JUNIE_DATA', 'JUNIE_SHIM_PATH')) return 'junie';
   if (env.CLINE_ACTIVE) return 'cline';
   if (env.AUGMENT_AGENT) return 'augment';
-  if (env.GOOSE_PROVIDER) return 'goose';
   if (hasAny(env, 'OPENCODE', 'OPENCODE_CLIENT')) return 'opencode';
-  if (env.KIRO_AGENT_PATH) return 'kiro';
-  // Environment-level signals last, so an agent running inside them wins
-  // TERM_PROGRAM=kiro is also set in Kiro's IDE terminal, so only count it with no terminal attached
-  if (/kiro/i.test(env.TERM_PROGRAM ?? '') && !isInteractive) return 'kiro';
+  // Editor signal last: it says where sf runs, not who ran it, so a real agent signal above wins.
   if (/devin/i.test(env.EDITOR ?? '')) return 'devin';
 };
-/* eslint-enable complexity */
 
 /**
  * Agent name priority: AI_AGENT (cross-tool convention; any tool can set it to tag itself) -> tool-specific env vars (inferred).
  * Undefined for humans and for agents we don't recognize.
  */
-export const detectAgent = (env: Env = process.env, isInteractive?: boolean): AgentInfo => ({
-  agentName: parseAiAgent(env.AI_AGENT) ?? guessAgentFromEnv(env, isInteractive),
+export const detectAgent = (env: Env = process.env): AgentInfo => ({
+  agentName: parseAiAgent(env.AI_AGENT) ?? guessAgentFromEnv(env),
 });

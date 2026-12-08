@@ -38,11 +38,6 @@ describe('detectAgent', () => {
       expect(detectAgent({ AI_AGENT: '   ', CODEX_THREAD_ID: 'abc' }).agentName).to.equal('codex');
     });
 
-    it('passes isInteractive through to environment-level checks', () => {
-      expect(detectAgent({ TERM_PROGRAM: 'kiro' }, false).agentName).to.equal('kiro');
-      expect(detectAgent({ TERM_PROGRAM: 'kiro' }, true).agentName).to.equal(undefined);
-    });
-
     it('caps values at 100 characters', () => {
       expect(detectAgent({ AI_AGENT: 'a'.repeat(500) }).agentName).to.have.length(100);
     });
@@ -56,7 +51,7 @@ describe('detectAgent', () => {
     it('keeps plain names', () => expect(parseAiAgent('cursor')).to.equal('cursor'));
     it('strips harness version and mode', () =>
       expect(parseAiAgent('claude-code_2-1-332_agent')).to.equal('claude-code'));
-    it('strips a trailing version', () => expect(parseAiAgent('goose_1.2.0')).to.equal('goose'));
+    it('strips a trailing version', () => expect(parseAiAgent('codex_1.2.0')).to.equal('codex'));
     it('keeps underscores that are not followed by a version', () =>
       expect(parseAiAgent('github_copilot')).to.equal('github_copilot'));
     it('returns undefined for empty', () => expect(parseAiAgent('')).to.equal(undefined));
@@ -67,8 +62,6 @@ describe('detectAgent', () => {
   });
 
   describe('guessAgentFromEnv', () => {
-    const INTERACTIVE = true;
-    const NON_INTERACTIVE = false;
     const cases: Array<[Record<string, string>, string]> = [
       [{ CLAUDECODE: '1' }, 'claude-code'],
       [{ CLAUDE_CODE: '1' }, 'claude-code'],
@@ -90,62 +83,42 @@ describe('detectAgent', () => {
       [{ GROK_SESSION_ID: 'abc' }, 'grok'],
       [{ CLINE_ACTIVE: 'true' }, 'cline'],
       [{ AUGMENT_AGENT: '1' }, 'augment'],
-      [{ GOOSE_PROVIDER: 'openai' }, 'goose'],
       [{ OPENCODE: '1' }, 'opencode'],
       [{ OPENCODE_CLIENT: 'cli' }, 'opencode'],
-      [{ KIRO_AGENT_PATH: '/x' }, 'kiro'],
       [{ EDITOR: 'devin-editor' }, 'devin'],
     ];
     cases.forEach(([env, expected]) => {
-      it(`${Object.keys(env)[0]} -> ${expected}`, () => expect(guessAgentFromEnv(env, INTERACTIVE)).to.equal(expected));
+      it(`${Object.keys(env)[0]} -> ${expected}`, () => expect(guessAgentFromEnv(env)).to.equal(expected));
     });
 
     describe('ordering', () => {
       it('reports Grok, not claude-code, when Grok sets Claude compatibility markers', () =>
-        expect(guessAgentFromEnv({ GROK_PLUGIN_ROOT: '/x', CLAUDECODE: '1' }, INTERACTIVE)).to.equal('grok'));
+        expect(guessAgentFromEnv({ GROK_PLUGIN_ROOT: '/x', CLAUDECODE: '1' })).to.equal('grok'));
     });
 
     describe('empty values', () => {
       it('does not let an empty variable hide the next one', () => {
-        expect(guessAgentFromEnv({ CLAUDECODE: '', CLAUDE_CODE: '1' }, INTERACTIVE)).to.equal('claude-code');
-        expect(guessAgentFromEnv({ CODEX_THREAD_ID: '', CODEX_SANDBOX: 'seatbelt' }, INTERACTIVE)).to.equal('codex');
-        expect(guessAgentFromEnv({ OPENCODE: '', OPENCODE_CLIENT: 'cli' }, INTERACTIVE)).to.equal('opencode');
+        expect(guessAgentFromEnv({ CLAUDECODE: '', CLAUDE_CODE: '1' })).to.equal('claude-code');
+        expect(guessAgentFromEnv({ CODEX_THREAD_ID: '', CODEX_SANDBOX: 'seatbelt' })).to.equal('codex');
+        expect(guessAgentFromEnv({ OPENCODE: '', OPENCODE_CLIENT: 'cli' })).to.equal('opencode');
       });
 
       it('treats an empty variable as unset', () =>
-        expect(guessAgentFromEnv({ CLAUDECODE: '', GEMINI_CLI: '' }, INTERACTIVE)).to.equal(undefined));
-    });
-
-    describe('Kiro TERM_PROGRAM', () => {
-      it('detects Kiro with no terminal attached', () =>
-        expect(guessAgentFromEnv({ TERM_PROGRAM: 'kiro' }, NON_INTERACTIVE)).to.equal('kiro'));
-
-      it('does not tag a human in the Kiro IDE terminal', () =>
-        expect(guessAgentFromEnv({ TERM_PROGRAM: 'kiro' }, INTERACTIVE)).to.equal(undefined));
-
-      it('matches TERM_PROGRAM case-insensitively', () =>
-        expect(guessAgentFromEnv({ TERM_PROGRAM: 'Kiro' }, NON_INTERACTIVE)).to.equal('kiro'));
-
-      it('reports the agent, not Kiro, when an agent runs in the Kiro terminal', () =>
-        expect(guessAgentFromEnv({ TERM_PROGRAM: 'kiro', CLAUDECODE: '1' }, NON_INTERACTIVE)).to.equal('claude-code'));
-
-      it('detects KIRO_AGENT_PATH even with a terminal', () =>
-        expect(guessAgentFromEnv({ KIRO_AGENT_PATH: '/x', TERM_PROGRAM: 'kiro' }, INTERACTIVE)).to.equal('kiro'));
+        expect(guessAgentFromEnv({ CLAUDECODE: '', GEMINI_CLI: '' })).to.equal(undefined));
     });
 
     it('does not tag other Cursor host roles', () =>
-      expect(guessAgentFromEnv({ CURSOR_EXTENSION_HOST_ROLE: 'user' }, INTERACTIVE)).to.equal(undefined));
+      expect(guessAgentFromEnv({ CURSOR_EXTENSION_HOST_ROLE: 'user' })).to.equal(undefined));
 
     it('matches EDITOR case-insensitively', () =>
-      expect(guessAgentFromEnv({ EDITOR: '/opt/Devin/bin/editor' }, INTERACTIVE)).to.equal('devin'));
+      expect(guessAgentFromEnv({ EDITOR: '/opt/Devin/bin/editor' })).to.equal('devin'));
 
     it('prefers the agent over the IDE it runs in', () =>
-      expect(guessAgentFromEnv({ EDITOR: 'devin-editor', CLAUDECODE: '1' }, INTERACTIVE)).to.equal('claude-code'));
+      expect(guessAgentFromEnv({ EDITOR: 'devin-editor', CLAUDECODE: '1' })).to.equal('claude-code'));
 
     it('does not tag a human in the Cursor terminal (CURSOR_TRACE_ID is set for every Cursor terminal)', () =>
-      expect(guessAgentFromEnv({ CURSOR_TRACE_ID: 'abc' }, INTERACTIVE)).to.equal(undefined));
+      expect(guessAgentFromEnv({ CURSOR_TRACE_ID: 'abc' })).to.equal(undefined));
 
-    it('returns undefined with no signals', () =>
-      expect(guessAgentFromEnv({ PATH: '/usr/bin' }, NON_INTERACTIVE)).to.equal(undefined));
+    it('returns undefined with no signals', () => expect(guessAgentFromEnv({ PATH: '/usr/bin' })).to.equal(undefined));
   });
 });
