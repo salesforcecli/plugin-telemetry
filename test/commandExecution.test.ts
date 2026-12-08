@@ -73,13 +73,13 @@ describe('toJson', () => {
     expect(actual.agentHarness).to.equal('claude-code');
   });
 
-  it('sends not-detected when no agent is detected', async () => {
+  it('does not send agentHarness when no agent is detected', async () => {
     process.env = {};
     const config = stubInterface<Interfaces.Config>(sandbox, {});
     const execution = await CommandExecution.create({ argv: [], command: MyCommand, config });
     const actual = execution.toJson();
 
-    expect(actual.agentHarness).to.equal('not-detected');
+    expect(actual.agentHarness).to.equal(undefined);
   });
 
   it('shows flags', async () => {
