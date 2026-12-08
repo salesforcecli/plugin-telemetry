@@ -166,7 +166,7 @@ export class CommandExecution extends AsyncCreatable {
       argKeys: this.argKeys.sort().join(' '),
 
       // AI agent information
-      agentName: agent.agentName,
+      agentHarness: agent.agentHarness,
     };
   }
 

@@ -21,29 +21,29 @@ import { detectAgent, guessAgentFromEnv, parseAiAgent } from '../src/detectAgent
 describe('detectAgent', () => {
   describe('priority order', () => {
     it('uses AI_AGENT first, even over tool-specific env vars', () => {
-      expect(detectAgent({ AI_AGENT: 'claude-code_2-1-332_agent', CODEX_THREAD_ID: 'x' }).agentName).to.equal(
+      expect(detectAgent({ AI_AGENT: 'claude-code_2-1-332_agent', CODEX_THREAD_ID: 'x' }).agentHarness).to.equal(
         'claude-code'
       );
     });
 
     it('lets any tool tag itself with AI_AGENT (overrides inferred name)', () => {
-      expect(detectAgent({ AI_AGENT: 'My-Agent', OPENCODE_CLIENT: 'cli' })).to.deep.equal({ agentName: 'my-agent' });
+      expect(detectAgent({ AI_AGENT: 'My-Agent', OPENCODE_CLIENT: 'cli' })).to.deep.equal({ agentHarness: 'my-agent' });
     });
 
     it('infers from tool-specific env vars', () => {
-      expect(detectAgent({ CODEX_THREAD_ID: 'abc' }).agentName).to.equal('codex');
+      expect(detectAgent({ CODEX_THREAD_ID: 'abc' }).agentHarness).to.equal('codex');
     });
 
     it('treats whitespace-only AI_AGENT as unset', () => {
-      expect(detectAgent({ AI_AGENT: '   ', CODEX_THREAD_ID: 'abc' }).agentName).to.equal('codex');
+      expect(detectAgent({ AI_AGENT: '   ', CODEX_THREAD_ID: 'abc' }).agentHarness).to.equal('codex');
     });
 
     it('caps values at 100 characters', () => {
-      expect(detectAgent({ AI_AGENT: 'a'.repeat(500) }).agentName).to.have.length(100);
+      expect(detectAgent({ AI_AGENT: 'a'.repeat(500) }).agentHarness).to.have.length(100);
     });
 
     it('returns undefined for a human', () => {
-      expect(detectAgent({ PATH: '/usr/bin' })).to.deep.equal({ agentName: undefined });
+      expect(detectAgent({ PATH: '/usr/bin' })).to.deep.equal({ agentHarness: undefined });
     });
   });
 

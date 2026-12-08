@@ -15,7 +15,7 @@
  */
 
 export type AgentInfo = {
-  agentName?: string;
+  agentHarness?: string;
 };
 
 type Env = NodeJS.ProcessEnv;
@@ -77,5 +77,5 @@ export const guessAgentFromEnv = (env: Env = process.env): string | undefined =>
  * Undefined for humans and for agents we don't recognize.
  */
 export const detectAgent = (env: Env = process.env): AgentInfo => ({
-  agentName: parseAiAgent(env.AI_AGENT) ?? guessAgentFromEnv(env),
+  agentHarness: parseAiAgent(env.AI_AGENT) ?? guessAgentFromEnv(env),
 });
