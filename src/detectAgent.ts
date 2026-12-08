@@ -46,5 +46,5 @@ export const guessAgentFromEnv = (env: Env = process.env): string | undefined =>
  * Undefined (not sent, like the ci field) when there is no agent signal we recognize.
  */
 export const detectAgent = (env: Env = process.env): AgentInfo => ({
-  agentHarness: env.AI_AGENT?.trim() ? env.AI_AGENT : guessAgentFromEnv(env),
+  agentHarness: env.AI_AGENT?.trim().slice(0, 64) || guessAgentFromEnv(env),
 });
