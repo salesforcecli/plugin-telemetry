@@ -23,6 +23,7 @@ import { isNumber, JsonMap, Optional } from '@salesforce/ts-types';
 import { parseVarArgs } from '@salesforce/sf-plugins-core';
 import { debug } from './debugger.js';
 import { getRelevantEnvs } from './gatherEnvs.js';
+import { detectAgent } from './detectAgent.js';
 
 export type CommandExecutionOptions = {
   command: Partial<Command.Class>;
@@ -109,6 +110,7 @@ export class CommandExecution extends AsyncCreatable {
   public toJson(): JsonMap {
     const pluginInfo = this.getPluginInfo();
     const envs = getRelevantEnvs();
+    const agent = detectAgent();
     return {
       eventName: 'COMMAND_EXECUTION',
       // System information
@@ -162,6 +164,9 @@ export class CommandExecution extends AsyncCreatable {
       specifiedEnvs: envs.specifiedEnvs.join(' '),
       uniqueEnvs: envs.uniqueEnvs.join(' '),
       argKeys: this.argKeys.sort().join(' '),
+
+      // AI agent information
+      agentHarness: agent.agentHarness,
     };
   }
 

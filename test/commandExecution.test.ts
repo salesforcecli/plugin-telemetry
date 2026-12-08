@@ -64,6 +64,24 @@ describe('toJson', () => {
     expect(actual.eventName).to.equal('COMMAND_EXECUTION');
   });
 
+  it('includes agentHarness', async () => {
+    process.env = { AI_AGENT: 'claude-code' };
+    const config = stubInterface<Interfaces.Config>(sandbox, {});
+    const execution = await CommandExecution.create({ argv: [], command: MyCommand, config });
+    const actual = execution.toJson();
+
+    expect(actual.agentHarness).to.equal('claude-code');
+  });
+
+  it('does not send agentHarness when no agent is detected', async () => {
+    process.env = {};
+    const config = stubInterface<Interfaces.Config>(sandbox, {});
+    const execution = await CommandExecution.create({ argv: [], command: MyCommand, config });
+    const actual = execution.toJson();
+
+    expect(actual.agentHarness).to.equal(undefined);
+  });
+
   it('shows flags', async () => {
     process.env.CI = 'true';
     const config = stubInterface<Interfaces.Config>(sandbox, {});
