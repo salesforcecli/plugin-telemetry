@@ -15,61 +15,35 @@
  */
 
 import { expect } from 'chai';
-import { detectAgent, guessAgentFromEnv, parseAiAgent } from '../src/detectAgent.js';
+import { detectAgent, guessAgentFromEnv } from '../src/detectAgent.js';
 
 // Tests pass env explicitly so the host process (which may itself be an agent) never leaks in.
 describe('detectAgent', () => {
   describe('priority order', () => {
-    it('uses AI_AGENT first, even over tool-specific env vars', () => {
-      expect(detectAgent({ AI_AGENT: 'claude-code_2-1-332_agent', CODEX_THREAD_ID: 'x' }).agentHarness).to.equal(
-        'claude-code'
+    it('sends AI_AGENT as is, even over tool-specific env vars', () => {
+      expect(detectAgent({ AI_AGENT: 'claude-code_2-1-332_agent', CODEX_THREAD_ID: 'x' })).to.deep.equal({
+        agentHarness: 'claude-code_2-1-332_agent',
+      });
+    });
+
+    it('does not change the AI_AGENT value', () => {
+      expect(detectAgent({ AI_AGENT: 'GitHub_Copilot_VSCode_Agent' }).agentHarness).to.equal(
+        'GitHub_Copilot_VSCode_Agent'
       );
     });
 
-    it('lets any tool tag itself with AI_AGENT (overrides inferred name)', () => {
-      expect(detectAgent({ AI_AGENT: 'My-Agent', OPENCODE_CLIENT: 'cli' })).to.deep.equal({ agentHarness: 'my-agent' });
-    });
-
-    it('infers from tool-specific env vars', () => {
+    it('infers from tool-specific env vars when AI_AGENT is not set', () => {
       expect(detectAgent({ CODEX_THREAD_ID: 'abc' }).agentHarness).to.equal('codex');
     });
 
-    it('treats whitespace-only AI_AGENT as unset', () => {
+    it('treats empty or whitespace-only AI_AGENT as unset', () => {
+      expect(detectAgent({ AI_AGENT: '', CODEX_THREAD_ID: 'abc' }).agentHarness).to.equal('codex');
       expect(detectAgent({ AI_AGENT: '   ', CODEX_THREAD_ID: 'abc' }).agentHarness).to.equal('codex');
-    });
-
-    it('caps values at 100 characters', () => {
-      expect(detectAgent({ AI_AGENT: 'a'.repeat(500) }).agentHarness).to.have.length(100);
     });
 
     it('returns undefined when there is no agent signal', () => {
       expect(detectAgent({ PATH: '/usr/bin' })).to.deep.equal({ agentHarness: undefined });
     });
-  });
-
-  describe('parseAiAgent', () => {
-    it('keeps plain names', () => expect(parseAiAgent('cursor')).to.equal('cursor'));
-    it('strips harness version and mode', () =>
-      expect(parseAiAgent('claude-code_2-1-332_agent')).to.equal('claude-code'));
-    it('strips a trailing version', () => expect(parseAiAgent('codex_1.2.0')).to.equal('codex'));
-    it('keeps underscores that are not followed by a version', () =>
-      expect(parseAiAgent('github_copilot')).to.equal('github_copilot'));
-    it('returns undefined for empty', () => expect(parseAiAgent('')).to.equal(undefined));
-    it('maps the Copilot VS Code agent to github-copilot', () =>
-      expect(parseAiAgent('github_copilot_vscode_agent')).to.equal('github-copilot'));
-    it('maps the Copilot cloud agent to github-copilot', () =>
-      expect(parseAiAgent('GitHub_Copilot_Cloud_Agent')).to.equal('github-copilot'));
-    it('keeps a single digit in the middle of a name', () => {
-      expect(parseAiAgent('gpt_5_codex')).to.equal('gpt_5_codex');
-      expect(parseAiAgent('agent_2_foo')).to.equal('agent_2_foo');
-    });
-    it('sends other for values that are not a simple name', () => {
-      expect(parseAiAgent('john.smith@acme.com')).to.equal('other');
-      expect(parseAiAgent('/usr/local/bin/my-agent')).to.equal('other');
-      expect(parseAiAgent('my agent')).to.equal('other');
-    });
-    it('allows letters, digits, dot, dash and underscore', () =>
-      expect(parseAiAgent('my-agent.v2_beta')).to.equal('my-agent.v2_beta'));
   });
 
   describe('guessAgentFromEnv', () => {

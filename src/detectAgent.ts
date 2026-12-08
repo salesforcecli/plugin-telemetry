@@ -20,42 +20,8 @@ export type AgentInfo = {
 
 type Env = NodeJS.ProcessEnv;
 
-const MAX_VALUE_LENGTH = 100;
-
 /** True if any of the keys is set to a non-empty value. An empty value must not hide the next key. */
 const hasAny = (env: Env, ...keys: string[]): boolean => keys.some((key) => Boolean(env[key]));
-
-const clean = (value: string | undefined): string | undefined => {
-  const trimmed = value?.trim().toLowerCase();
-  return trimmed ? trimmed.slice(0, MAX_VALUE_LENGTH) : undefined;
-};
-
-// Known AI_AGENT values that name an agent we already report under a different name.
-const AI_AGENT_ALIASES: Record<string, string> = {
-  // eslint-disable-next-line camelcase
-  github_copilot_vscode_agent: 'github-copilot',
-  // eslint-disable-next-line camelcase
-  github_copilot_cloud_agent: 'github-copilot',
-};
-
-// Sent when AI_AGENT is set but isn't a simple name, so arbitrary values (emails, paths) never reach telemetry.
-export const OTHER = 'other';
-
-const SIMPLE_NAME = /^[a-z0-9._-]+$/;
-
-/**
- * AI_AGENT may be a plain name ("claude-code") or a harness string
- * like "claude-code_2-1-332_agent" (name_version_mode). Keep only the name.
- * The version must contain a separator ("2-1-332", "1.2.0") so names like "gpt_5_codex" are kept whole.
- */
-export const parseAiAgent = (value: string | undefined): string | undefined => {
-  const cleaned = clean(value);
-  if (!cleaned) return undefined;
-  const match = /^(.+?)_\d+[.-]\d[\d.-]*(?:_|$)/.exec(cleaned);
-  const name = match ? match[1] : cleaned;
-  const resolved = AI_AGENT_ALIASES[name] ?? name;
-  return SIMPLE_NAME.test(resolved) ? resolved : OTHER;
-};
 
 /**
  * Checks tool-specific env vars. First match wins, so order matters:
@@ -76,9 +42,9 @@ export const guessAgentFromEnv = (env: Env = process.env): string | undefined =>
 };
 
 /**
- * Agent name priority: AI_AGENT (cross-tool convention; any tool can set it to tag itself) -> tool-specific env vars (inferred).
+ * Agent priority: AI_AGENT sent as is (e.g. "claude-code_2-1-332_agent") -> tool-specific env vars (inferred).
  * Undefined (not sent, like the ci field) when there is no agent signal we recognize.
  */
 export const detectAgent = (env: Env = process.env): AgentInfo => ({
-  agentHarness: parseAiAgent(env.AI_AGENT) ?? guessAgentFromEnv(env),
+  agentHarness: env.AI_AGENT?.trim() ? env.AI_AGENT : guessAgentFromEnv(env),
 });
