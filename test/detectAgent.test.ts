@@ -36,6 +36,22 @@ describe('detectAgent', () => {
       expect(detectAgent({ CODEX_THREAD_ID: 'abc' }).agentHarness).to.equal('codex');
     });
 
+    it('trims surrounding whitespace from AI_AGENT', () => {
+      expect(detectAgent({ AI_AGENT: ' claude-code ' }).agentHarness).to.equal('claude-code');
+    });
+
+    it('caps AI_AGENT at 64 characters', () => {
+      expect(detectAgent({ AI_AGENT: 'a'.repeat(500) }).agentHarness).to.equal('a'.repeat(64));
+    });
+
+    it('does not cut values at or under 64 characters', () => {
+      expect(detectAgent({ AI_AGENT: 'b'.repeat(64) }).agentHarness).to.equal('b'.repeat(64));
+    });
+
+    it('trims before capping, so leading spaces do not use up the limit', () => {
+      expect(detectAgent({ AI_AGENT: `${' '.repeat(10)}${'c'.repeat(70)}` }).agentHarness).to.equal('c'.repeat(64));
+    });
+
     it('treats empty or whitespace-only AI_AGENT as unset', () => {
       expect(detectAgent({ AI_AGENT: '', CODEX_THREAD_ID: 'abc' }).agentHarness).to.equal('codex');
       expect(detectAgent({ AI_AGENT: '   ', CODEX_THREAD_ID: 'abc' }).agentHarness).to.equal('codex');
