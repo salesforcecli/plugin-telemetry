@@ -1,3 +1,20 @@
+# [4.3.0](https://github.com/salesforcecli/plugin-telemetry/compare/4.2.12...4.3.0) (2026-12-08)
+
+### Bug Fixes
+
+- add not_detected value ([cd09623](https://github.com/salesforcecli/plugin-telemetry/commit/cd09623eb368ac55bb3a9a43a8c0d6a02f7b5e98))
+- add test from suggestion ([6434e4b](https://github.com/salesforcecli/plugin-telemetry/commit/6434e4bafbcf7187ca0a3d2f20b2a76b0856ee68))
+- remove env set for testing ([4ad5ae1](https://github.com/salesforcecli/plugin-telemetry/commit/4ad5ae15e75696711da0b9cead4d7bd170c1674d))
+- remove not-detected value ([7b0690c](https://github.com/salesforcecli/plugin-telemetry/commit/7b0690c8abf60d256797e5f92a508f86c4268671))
+- remove unuse agent ([02dd38f](https://github.com/salesforcecli/plugin-telemetry/commit/02dd38fe10bbad8f12315f2f76fd9716dc16b86b))
+- rename agent ([48fc6a6](https://github.com/salesforcecli/plugin-telemetry/commit/48fc6a691f66c0f44dba4e0b0a45646b966afb1e))
+- send the agent value as is ([7b7ce9c](https://github.com/salesforcecli/plugin-telemetry/commit/7b7ce9c1a33687ed45d99ad0134ff0748cfe653c))
+- update test ([2ad2e10](https://github.com/salesforcecli/plugin-telemetry/commit/2ad2e10e3c36228d172cd8052c6909cbb81f6e6a))
+
+### Features
+
+- detect AI coding agents in command telemetry ([55443c0](https://github.com/salesforcecli/plugin-telemetry/commit/55443c00130a4483067bc49f6ba87de18a715782))
+
 ## [4.2.12](https://github.com/salesforcecli/plugin-telemetry/compare/4.2.11...4.2.12) (2026-12-01)
 
 ### Bug Fixes
