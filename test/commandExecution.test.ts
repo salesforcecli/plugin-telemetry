@@ -64,6 +64,24 @@ describe('toJson', () => {
     expect(actual.eventName).to.equal('COMMAND_EXECUTION');
   });
 
+  it('includes AI agent fields', async () => {
+    process.env = { SF_AGENT_NAME: 'claude-code' };
+    const config = stubInterface<Interfaces.Config>(sandbox, {});
+    const execution = await CommandExecution.create({ argv: [], command: MyCommand, config });
+    const actual = execution.toJson();
+
+    expect(actual.agentName).to.equal('claude-code');
+  });
+
+  it('leaves agentName undefined when no agent is detected', async () => {
+    process.env = {};
+    const config = stubInterface<Interfaces.Config>(sandbox, {});
+    const execution = await CommandExecution.create({ argv: [], command: MyCommand, config });
+    const actual = execution.toJson();
+
+    expect(actual.agentName).to.equal(undefined);
+  });
+
   it('shows flags', async () => {
     process.env.CI = 'true';
     const config = stubInterface<Interfaces.Config>(sandbox, {});
