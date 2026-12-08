@@ -42,8 +42,10 @@ export const guessAgentFromEnv = (env: Env = process.env): string | undefined =>
 };
 
 /**
- * Agent priority: AI_AGENT sent as is (e.g. "claude-code_2-1-332_agent")
- * Undefined when there is no agent signal we recognize.
+ * Agent priority:
+ * 1. AI_AGENT, sent as is (trimmed, capped at 64 chars, not normalized), e.g. "claude-code_2-1-332_agent"
+ * 2. Tool-specific env vars (inferred)
+ * 3. Undefined (not sent) when there is no agent signal we recognize
  */
 export const detectAgent = (env: Env = process.env): AgentInfo => ({
   agentHarness: env.AI_AGENT?.trim().slice(0, 64) || guessAgentFromEnv(env), // eslint-disable-line @typescript-eslint/prefer-nullish-coalescing
