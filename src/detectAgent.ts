@@ -41,24 +41,29 @@ const AI_AGENT_ALIASES: Record<string, string> = {
   github_copilot_cloud_agent: 'github-copilot',
 };
 
+// Sent when AI_AGENT is set but isn't a simple name, so arbitrary values (emails, paths) never reach telemetry.
+export const OTHER = 'other';
+
+const SIMPLE_NAME = /^[a-z0-9._-]+$/;
+
 /**
  * AI_AGENT may be a plain name ("claude-code") or a harness string
  * like "claude-code_2-1-332_agent" (name_version_mode). Keep only the name.
+ * The version must contain a separator ("2-1-332", "1.2.0") so names like "gpt_5_codex" are kept whole.
  */
 export const parseAiAgent = (value: string | undefined): string | undefined => {
   const cleaned = clean(value);
   if (!cleaned) return undefined;
-  const match = /^(.+?)_\d[\d.-]*(?:_|$)/.exec(cleaned);
+  const match = /^(.+?)_\d+[.-]\d[\d.-]*(?:_|$)/.exec(cleaned);
   const name = match ? match[1] : cleaned;
-  return AI_AGENT_ALIASES[name] ?? name;
+  const resolved = AI_AGENT_ALIASES[name] ?? name;
+  return SIMPLE_NAME.test(resolved) ? resolved : OTHER;
 };
 
 /**
  * Checks tool-specific env vars. First match wins, so order matters:
  * - Grok comes before Claude Code because it can also set CLAUDECODE.
- * - Devin's EDITOR comes last so an agent running inside Devin is reported as itself.
  */
-
 export const guessAgentFromEnv = (env: Env = process.env): string | undefined => {
   if (hasAny(env, 'GROK_PLUGIN_ROOT', 'GROK_PLUGIN_DATA', 'GROK_SESSION_ID')) return 'grok';
   if (hasAny(env, 'CLAUDECODE', 'CLAUDE_CODE')) return 'claude-code';
@@ -71,8 +76,6 @@ export const guessAgentFromEnv = (env: Env = process.env): string | undefined =>
   if (env.CLINE_ACTIVE) return 'cline';
   if (env.AUGMENT_AGENT) return 'augment';
   if (hasAny(env, 'OPENCODE', 'OPENCODE_CLIENT')) return 'opencode';
-  // Editor signal last: it says where sf runs, not who ran it, so a real agent signal above wins.
-  if (/devin/i.test(env.EDITOR ?? '')) return 'devin';
 };
 
 /**

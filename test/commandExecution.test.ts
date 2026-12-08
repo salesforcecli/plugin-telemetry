@@ -64,7 +64,7 @@ describe('toJson', () => {
     expect(actual.eventName).to.equal('COMMAND_EXECUTION');
   });
 
-  it('includes AI agent fields', async () => {
+  it('includes agentHarness', async () => {
     process.env = { AI_AGENT: 'claude-code' };
     const config = stubInterface<Interfaces.Config>(sandbox, {});
     const execution = await CommandExecution.create({ argv: [], command: MyCommand, config });

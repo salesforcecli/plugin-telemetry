@@ -60,6 +60,17 @@ describe('detectAgent', () => {
       expect(parseAiAgent('github_copilot_vscode_agent')).to.equal('github-copilot'));
     it('maps the Copilot cloud agent to github-copilot', () =>
       expect(parseAiAgent('GitHub_Copilot_Cloud_Agent')).to.equal('github-copilot'));
+    it('keeps a single digit in the middle of a name', () => {
+      expect(parseAiAgent('gpt_5_codex')).to.equal('gpt_5_codex');
+      expect(parseAiAgent('agent_2_foo')).to.equal('agent_2_foo');
+    });
+    it('sends other for values that are not a simple name', () => {
+      expect(parseAiAgent('john.smith@acme.com')).to.equal('other');
+      expect(parseAiAgent('/usr/local/bin/my-agent')).to.equal('other');
+      expect(parseAiAgent('my agent')).to.equal('other');
+    });
+    it('allows letters, digits, dot, dash and underscore', () =>
+      expect(parseAiAgent('my-agent.v2_beta')).to.equal('my-agent.v2_beta'));
   });
 
   describe('guessAgentFromEnv', () => {
@@ -86,7 +97,6 @@ describe('detectAgent', () => {
       [{ AUGMENT_AGENT: '1' }, 'augment'],
       [{ OPENCODE: '1' }, 'opencode'],
       [{ OPENCODE_CLIENT: 'cli' }, 'opencode'],
-      [{ EDITOR: 'devin-editor' }, 'devin'],
     ];
     cases.forEach(([env, expected]) => {
       it(`${Object.keys(env)[0]} -> ${expected}`, () => expect(guessAgentFromEnv(env)).to.equal(expected));
@@ -111,11 +121,8 @@ describe('detectAgent', () => {
     it('does not tag other Cursor host roles', () =>
       expect(guessAgentFromEnv({ CURSOR_EXTENSION_HOST_ROLE: 'user' })).to.equal(undefined));
 
-    it('matches EDITOR case-insensitively', () =>
-      expect(guessAgentFromEnv({ EDITOR: '/opt/Devin/bin/editor' })).to.equal('devin'));
-
-    it('prefers the agent over the IDE it runs in', () =>
-      expect(guessAgentFromEnv({ EDITOR: 'devin-editor', CLAUDECODE: '1' })).to.equal('claude-code'));
+    it('does not tag a human whose editor path contains an agent name', () =>
+      expect(guessAgentFromEnv({ EDITOR: '/Users/devinsmith/.local/bin/nvim' })).to.equal(undefined));
 
     it('does not tag a human in the Cursor terminal (CURSOR_TRACE_ID is set for every Cursor terminal)', () =>
       expect(guessAgentFromEnv({ CURSOR_TRACE_ID: 'abc' })).to.equal(undefined));
