@@ -15,8 +15,11 @@
  */
 
 export type AgentInfo = {
-  agentHarness?: string;
+  agentHarness: string;
 };
+
+// Sent when no agent signal is recognized, so the field always has a value.
+export const NOT_DETECTED = 'not-detected';
 
 type Env = NodeJS.ProcessEnv;
 
@@ -74,8 +77,8 @@ export const guessAgentFromEnv = (env: Env = process.env): string | undefined =>
 
 /**
  * Agent name priority: AI_AGENT (cross-tool convention; any tool can set it to tag itself) -> tool-specific env vars (inferred).
- * Undefined for humans and for agents we don't recognize.
+ * NOT_DETECTED when there is no agent signal we recognize.
  */
 export const detectAgent = (env: Env = process.env): AgentInfo => ({
-  agentHarness: parseAiAgent(env.AI_AGENT) ?? guessAgentFromEnv(env),
+  agentHarness: parseAiAgent(env.AI_AGENT) ?? guessAgentFromEnv(env) ?? NOT_DETECTED,
 });

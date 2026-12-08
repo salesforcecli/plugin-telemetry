@@ -15,7 +15,7 @@
  */
 
 import { expect } from 'chai';
-import { detectAgent, guessAgentFromEnv, parseAiAgent } from '../src/detectAgent.js';
+import { detectAgent, guessAgentFromEnv, NOT_DETECTED, parseAiAgent } from '../src/detectAgent.js';
 
 // Tests pass env explicitly so the host process (which may itself be an agent) never leaks in.
 describe('detectAgent', () => {
@@ -42,8 +42,9 @@ describe('detectAgent', () => {
       expect(detectAgent({ AI_AGENT: 'a'.repeat(500) }).agentHarness).to.have.length(100);
     });
 
-    it('returns undefined for a human', () => {
-      expect(detectAgent({ PATH: '/usr/bin' })).to.deep.equal({ agentHarness: undefined });
+    it('returns not-detected when there is no agent signal', () => {
+      expect(detectAgent({ PATH: '/usr/bin' })).to.deep.equal({ agentHarness: 'not-detected' });
+      expect(NOT_DETECTED).to.equal('not-detected');
     });
   });
 
