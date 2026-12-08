@@ -65,7 +65,7 @@ describe('toJson', () => {
   });
 
   it('includes AI agent fields', async () => {
-    process.env = { SF_AGENT_NAME: 'claude-code' };
+    process.env = { AI_AGENT: 'claude-code' };
     const config = stubInterface<Interfaces.Config>(sandbox, {});
     const execution = await CommandExecution.create({ argv: [], command: MyCommand, config });
     const actual = execution.toJson();

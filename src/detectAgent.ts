@@ -95,9 +95,9 @@ export const guessAgentFromEnv = (
 /* eslint-enable complexity */
 
 /**
- * Agent name priority: SF_AGENT_NAME (explicit) -> AI_AGENT (convention) -> tool-specific env vars (inferred).
+ * Agent name priority: AI_AGENT (cross-tool convention; any tool can set it to tag itself) -> tool-specific env vars (inferred).
  * Undefined for humans and for agents we don't recognize.
  */
 export const detectAgent = (env: Env = process.env, isInteractive?: boolean): AgentInfo => ({
-  agentName: clean(env.SF_AGENT_NAME) ?? parseAiAgent(env.AI_AGENT) ?? guessAgentFromEnv(env, isInteractive),
+  agentName: parseAiAgent(env.AI_AGENT) ?? guessAgentFromEnv(env, isInteractive),
 });
