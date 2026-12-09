@@ -1,3 +1,9 @@
+## [4.3.2](https://github.com/salesforcecli/plugin-telemetry/compare/4.3.1...4.3.2) (2026-12-09)
+
+### Bug Fixes
+
+- **deps:** bump ws from 8.21.0 to 8.23.1 ([10f57a5](https://github.com/salesforcecli/plugin-telemetry/commit/10f57a536b9c5dfdb380c3626d2772c1862a2f13))
+
 ## [4.3.1](https://github.com/salesforcecli/plugin-telemetry/compare/4.3.0...4.3.1) (2026-12-09)
 
 ### Bug Fixes
