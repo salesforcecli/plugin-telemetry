@@ -1,3 +1,9 @@
+## [4.3.3](https://github.com/salesforcecli/plugin-telemetry/compare/4.3.2...4.3.3) (2026-12-09)
+
+### Bug Fixes
+
+- **deps:** bump websocket-driver from 0.7.5 to 0.8.3 ([2da105b](https://github.com/salesforcecli/plugin-telemetry/commit/2da105b495b49291193226e645cfcf98bb07ee05))
+
 ## [4.3.2](https://github.com/salesforcecli/plugin-telemetry/compare/4.3.1...4.3.2) (2026-12-09)
 
 ### Bug Fixes
