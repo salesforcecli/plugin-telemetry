@@ -1,3 +1,9 @@
+## [4.3.1](https://github.com/salesforcecli/plugin-telemetry/compare/4.3.0...4.3.1) (2026-12-09)
+
+### Bug Fixes
+
+- **deps:** bump cross-spawn from 7.0.6 to 7.1.2 ([c425847](https://github.com/salesforcecli/plugin-telemetry/commit/c425847fd804fbf3ce5eb163170c2300150559a9))
+
 # [4.3.0](https://github.com/salesforcecli/plugin-telemetry/compare/4.2.12...4.3.0) (2026-12-08)
 
 ### Bug Fixes
