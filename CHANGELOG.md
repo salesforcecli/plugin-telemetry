@@ -1,3 +1,9 @@
+## [4.3.4](https://github.com/salesforcecli/plugin-telemetry/compare/4.3.3...4.3.4) (2026-12-12)
+
+### Bug Fixes
+
+- **deps:** bump @salesforce/sf-plugins-core from 13.0.7 to 13.0.14 ([cf505f3](https://github.com/salesforcecli/plugin-telemetry/commit/cf505f3ae7e2e65c655daa2c75afc769b51fe5e5))
+
 ## [4.3.3](https://github.com/salesforcecli/plugin-telemetry/compare/4.3.2...4.3.3) (2026-12-09)
 
 ### Bug Fixes
