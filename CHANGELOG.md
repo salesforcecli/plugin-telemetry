@@ -1,3 +1,9 @@
+## [4.3.5](https://github.com/salesforcecli/plugin-telemetry/compare/4.3.4...4.3.5) (2026-12-16)
+
+### Bug Fixes
+
+- **deps:** bump semver from 5.7.2 to 5.7.3 ([61124fa](https://github.com/salesforcecli/plugin-telemetry/commit/61124fad396fcbf58823b300a3aa6e21e5b673ad))
+
 ## [4.3.4](https://github.com/salesforcecli/plugin-telemetry/compare/4.3.3...4.3.4) (2026-12-12)
 
 ### Bug Fixes
