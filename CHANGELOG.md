@@ -1,3 +1,9 @@
+## [4.3.6](https://github.com/salesforcecli/plugin-telemetry/compare/4.3.5...4.3.6) (2026-12-24)
+
+### Bug Fixes
+
+- **deps:** bump http-cache-semantics from 4.2.0 to 4.3.0 ([efaa2bf](https://github.com/salesforcecli/plugin-telemetry/commit/efaa2bf6403a412d38cb5f199d6d57527348eff7))
+
 ## [4.3.5](https://github.com/salesforcecli/plugin-telemetry/compare/4.3.4...4.3.5) (2026-12-16)
 
 ### Bug Fixes
