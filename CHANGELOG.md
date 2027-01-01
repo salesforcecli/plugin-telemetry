@@ -1,3 +1,9 @@
+## [4.3.7](https://github.com/salesforcecli/plugin-telemetry/compare/4.3.6...4.3.7) (2027-01-01)
+
+### Bug Fixes
+
+- **deps:** bump @isaacs/nonrecursive-glob-match from 1.1.9 to 1.1.15 ([349ca79](https://github.com/salesforcecli/plugin-telemetry/commit/349ca79992277e36cd7af5693ad0f8b665b90d4d))
+
 ## [4.3.6](https://github.com/salesforcecli/plugin-telemetry/compare/4.3.5...4.3.6) (2026-12-24)
 
 ### Bug Fixes
