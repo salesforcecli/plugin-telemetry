@@ -1,3 +1,9 @@
+## [4.3.8](https://github.com/salesforcecli/plugin-telemetry/compare/4.3.7...4.3.8) (2027-01-02)
+
+### Bug Fixes
+
+- **deps:** bump js-yaml from 3.15.2 to 3.15.3 ([2327ba2](https://github.com/salesforcecli/plugin-telemetry/commit/2327ba25ec800ce5960d697284a4ed952288f0ed))
+
 ## [4.3.7](https://github.com/salesforcecli/plugin-telemetry/compare/4.3.6...4.3.7) (2027-01-01)
 
 ### Bug Fixes
